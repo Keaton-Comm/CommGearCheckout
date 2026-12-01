@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Comms Gear</title>
+<style>
+:root{--bg:#f6f6f4;--surface:#fff;--text:#1d1d1b;--muted:#6b6b66;--line:#e2e2dd;--accent:#2d5be3;--out:#c2410c;--in:#15803d;--radius:10px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141415;--surface:#1f1f21;--text:#ececea;--muted:#9a9a94;--line:#333336;--accent:#7aa2ff;--out:#fb923c;--in:#4ade80}}
+:root[data-theme="dark"]{--bg:#141415;--surface:#1f1f21;--text:#ececea;--muted:#9a9a94;--line:#333336;--accent:#7aa2ff;--out:#fb923c;--in:#4ade80}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.6rem;margin:0 0 16px}
+h2{font-size:1.05rem;margin:0 0 14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:24px}
+.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:24px}
+.tabs button{flex:1;border:0;background:transparent;font-weight:600;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--accent);color:#fff}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted)}
+label.inline{flex-direction:row;align-items:center;gap:6px}
+input{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:40px;width:100%;font-size:16px;min-width:0}
+label.inline input{width:auto}
+input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.actions{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.small{min-height:32px;padding:4px 10px;font-size:.85rem}
+button.danger{color:var(--out)}
+.msg{font-size:.9rem;color:var(--out)}
+.msg.ok{color:var(--in)}
+.filter{display:flex;gap:6px;margin-bottom:12px}
+.filter button.on{background:var(--text);color:var(--surface);border-color:var(--text)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.8rem;font-weight:600}
+.pill.out{background:color-mix(in srgb,var(--out) 18%,transparent);color:var(--out)}
+.pill.in{background:color-mix(in srgb,var(--in) 18%,transparent);color:var(--in)}
+.item{border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.item-info strong{display:block}
+.item-info span{color:var(--muted);font-size:.9rem}
+.item-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.empty{color:var(--muted);padding:24px 0;text-align:center}
+html{-webkit-text-size-adjust:100%}
+@media (max-width:600px){
+  main{padding:16px 12px 40px}
+  .card{padding:16px}
+  h1{font-size:1.4rem;margin-bottom:12px}
+  .grid{grid-template-columns:1fr}
+  .tabs button{font-size:.95rem;min-height:44px;padding:6px 4px}
+  button{min-height:44px}
+  button.small{min-height:40px}
+  .actions{flex-direction:column;align-items:stretch}
+  .actions .msg{text-align:center}
+  .filter button{flex:1}
+  th,td{padding:10px 6px}
+  .item{flex-direction:column;align-items:stretch}
+  .item-controls{justify-content:space-between}
+}
+button.link{border:0;background:none;padding:4px 0;color:var(--accent);font-weight:600;min-height:0;font-size:1rem}
+.detail td{white-space:normal;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+dl.details{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:4px 0 12px}
+dl.details dt{color:var(--muted);font-size:.85rem}
+dl.details dd{margin:0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Comms Gear</h1>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="checkout" aria-selected="true">Check out</button>
+    <button role="tab" data-tab="checkin" aria-selected="false">Check in</button>
+    <button role="tab" data-tab="log" aria-selected="false">Checkouts</button>
+  </nav>
+
+  <!-- Check out -->
+  <section class="card" data-panel="checkout">
+    <h2>New checkout</h2>
+    <form id="coForm" autocomplete="off">
+      <div class="grid">
+        <label>Name <input id="coName" placeholder="Your name"></label>
+        <label>Equipment <input id="coEquip" placeholder="e.g. R5 + 24-70, Lav mic 1"></label>
+        <label>Why <input id="coWhy" placeholder="e.g. Mix Photoshoot"></label>
+        <label>Date <input type="date" id="coDate"></label>
+        <label>Time out <input type="time" id="coTimeOut"></label>
+      </div>
+      
+      <div class="actions">
+        <button class="primary" type="submit">Check out</button>
+        <span id="coMsg" class="msg" role="status"></span>
+      </div>
+    </form>
+  </section>
+
+  <!-- Check in -->
+  <section class="card" data-panel="checkin" hidden>
+    <h2>Check in</h2>
+    <div class="filter" style="margin-bottom:16px">
+      <input id="ciSearch" placeholder="Search by name or equipment">
+    </div>
+    <div id="ciList"></div>
+    <div id="ciEmpty" class="empty" hidden></div>
+    <div class="actions">
+      <span id="ciMsg" class="msg" role="status"></span>
+    </div>
+  </section>
+
+  <!-- Checkouts log -->
+  <section class="card" data-panel="log" hidden>
+    <h2>Checkouts</h2>
+    <div class="filter">
+      <button type="button" data-f="all" class="on">All</button>
+      <button type="button" data-f="out">Out now</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Name</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div id="logEmpty" class="empty" hidden></div>
+  </section>
+</main>
+
+<script>
+// Hidden from the UI. Used only to stop items being checked out twice.
+// qty = how many units exist. Names must match how they are typed at checkout.
+const INVENTORY = [
+  { name: "R5", qty: 2 },
+  { name: "RP", qty: 3 },
+  { name: "80D", qty: 1 },
+  { name: "70D", qty: 2 },
+  { name: "70-200 (RF-mount)", qty: 1 },
+  { name: "70-200 (EF-mount)", qty: 1 },
+  { name: "24-70 (RF-mount)", qty: 1 },
+  { name: "24-70 (EF-mount)", qty: 1 },
+  { name: "50mm (RF-mount)", qty: 4 },
+  { name: "50mm (EF-mount)", qty: 2 },
+  { name: "17-50 (EF-mount)", qty: 1 },
+  { name: "Canon battery (big)", qty: 2 },
+  { name: "Off-brand battery (big)", qty: 5 },
+  { name: "Canon battery (small)", qty: 3 },
+  { name: "Off-brand battery (small)", qty: 2 },
+  { name: "Dual battery charger", qty: 6 },
+  { name: "32GB SD card", qty: 8 },
+  { name: "64GB SD card", qty: 2 },
+  { name: "Prism lens filter", qty: 1 },
+  { name: "Halo lens filter", qty: 1 },
+  { name: "Flash", qty: 1 },
+  { name: "LED panel", qty: 3 },
+  { name: "Neewer light panel", qty: 2 },
+  { name: "Ring light", qty: 1 }
+];
+
+// Same key as the earlier version, so existing records carry over.
+const KEY = "comms-gear-checkouts";
+let records = [];
+let logFilter = "all";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function fmtDate(d) {
+  if (!d) return "—";
+  const [y, m, day] = d.split("-");
+  return new Date(+y, +m - 1, +day).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+}
+function fmtTime(t) {
+  if (!t) return "—";
+  const [h, m] = t.split(":");
+  return new Date(2000, 0, 1, +h, +m).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+}
+function nowTime() { return new Date().toTimeString().slice(0, 5); }
+function todayDate() { return new Date().toLocaleDateString("en-CA"); }
+function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+function load() {
+  try { records = JSON.parse(localStorage.getItem(KEY)) || []; }
+  catch (e) { records = []; }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(records)); } catch (e) {}
+}
+
+// How many units of an inventory item are on checkouts that haven't been returned.
+function countOpen(name) {
+  const n = name.toLowerCase();
+  return records
+    .filter(r => !r.timeIn)
+    .reduce((sum, r) => sum + (r.equip.toLowerCase().split(n).length - 1), 0);
+}
+
+function flash(id, text, ok) {
+  const el = $(id);
+  el.textContent = text;
+  el.className = "msg" + (ok ? " ok" : "");
+}
+
+function showTab(name) {
+  document.querySelectorAll(".tabs button").forEach(b =>
+    b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+  document.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== name);
+  if (name === "checkin") { renderCheckin(); }
+  if (name === "log") { renderLog(); }
+}
+document.querySelectorAll(".tabs button").forEach(b =>
+  b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+// ---------- Check out ----------
+function resetCoForm() {
+  $("coName").value = "";
+  $("coEquip").value = "";
+  $("coWhy").value = "";
+  $("coDate").value = todayDate();
+  $("coTimeOut").value = nowTime();
+}
+
+$("coForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const rec = {
+    id: newId(),
+    name: $("coName").value.trim(),
+    equip: $("coEquip").value.trim(),
+    date: $("coDate").value,
+    timeOut: $("coTimeOut").value,
+    why: $("coWhy").value.trim(),
+    timeIn: "",
+    retDate: ""
+  };
+  if (!rec.name || !rec.equip || !rec.why || !rec.date || !rec.timeOut) {
+    return flash("coMsg", "Fill in name, equipment, why, date and time out.", false);
+  }
+  const wanted = rec.equip.toLowerCase();
+  const blocked = INVENTORY.filter(item => {
+    const asked = wanted.split(item.name.toLowerCase()).length - 1;
+    return asked > 0 && asked + countOpen(item.name) > item.qty;
+  }).map(item => item.name);
+  if (blocked.length) return flash("coMsg", blocked.join(", ") + " not available right now.", false);
+  records.push(rec);
+  save();
+  resetCoForm();
+  flash("coMsg", rec.equip + " checked out to " + rec.name + ".", true);
+});
+
+// ---------- Check in ----------
+function renderCheckin() {
+  const q = $("ciSearch").value.trim().toLowerCase();
+  const open = records.filter(r => !r.timeIn);
+  const list = open
+    .filter(r => !q || (r.name + " " + r.equip).toLowerCase().includes(q))
+    .sort((a, b) => (a.date + a.timeOut).localeCompare(b.date + b.timeOut));
+
+  $("ciList").innerHTML = list.map(r => `
+    <div class="item">
+      <div class="item-info">
+        <strong>${esc(r.equip)}</strong>
+        <span>${esc(r.name)}${r.why ? " · " + esc(r.why) : ""} · out since ${fmtDate(r.date)} ${fmtTime(r.timeOut)}</span>
+      </div>
+      <div class="item-controls">
+        <label class="inline">Returned
+          <input type="time" value="${nowTime()}" data-ret="${r.id}">
+        </label>
+        <button class="primary small" data-ci="${r.id}">Check in</button>
+      </div>
+    </div>`).join("");
+
+  $("ciEmpty").hidden = list.length > 0;
+  $("ciEmpty").textContent = open.length ? "No matches." : "Nothing is checked out right now.";
+}
+
+$("ciSearch").addEventListener("input", renderCheckin);
+
+$("ciList").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-ci]");
+  if (!btn) return;
+  const rec = records.find(r => r.id === btn.dataset.ci);
+  if (!rec) return;
+  const input = $("ciList").querySelector(`input[data-ret="${rec.id}"]`);
+  const t = (input && input.value) || nowTime();
+  const retDate = todayDate();
+  if ((retDate + t) < (rec.date + rec.timeOut)) {
+    return flash("ciMsg", "Return time can't be before the checkout time.", false);
+  }
+  rec.timeIn = t;
+  rec.retDate = retDate;
+  save();
+  renderCheckin();
+  flash("ciMsg", rec.equip + " checked in by " + rec.name + ".", true);
+});
+
+// ---------- Checkouts log ----------
+function renderLog() {
+  const sorted = [...records].sort((a, b) =>
+    (b.date + b.timeOut).localeCompare(a.date + a.timeOut));
+  const shown = logFilter === "out" ? sorted.filter(r => !r.timeIn) : sorted;
+
+  $("rows").innerHTML = shown.map(r => {
+    const isOpen = expanded.has(r.id);
+    const isOut = !r.timeIn;
+    let html = `<tr><td><button class="link" data-toggle="${r.id}" aria-expanded="${isOpen}">${esc(r.name)}</button></td></tr>`;
+    if (isOpen) {
+      html += `<tr class="detail"><td>
+        <dl class="details">
+          <dt>Equipment</dt><dd>${esc(r.equip)}</dd>
+          <dt>Why</dt><dd>${esc(r.why || "—")}</dd>
+          <dt>Date</dt><dd>${fmtDate(r.date)}</dd>
+          <dt>Time out</dt><dd>${fmtTime(r.timeOut)}</dd>
+          <dt>Time returned</dt><dd>${fmtTime(r.timeIn)}</dd>
+          <dt>Status</dt><dd><span class="pill ${isOut ? "out" : "in"}">${isOut ? "Out" : "Returned"}</span></dd>
+        </dl>
+        <div class="del-row"><input type="password" inputmode="numeric" placeholder="Delete PIN" data-pin="${r.id}" style="width:140px"><button class="small danger" data-del="${r.id}">Delete</button></div><span class="msg" data-msg="${r.id}"></span>
+      </td></tr>`;
+    }
+    return html;
+  }).join("");
+
+  $("logEmpty").hidden = shown.length > 0;
+  $("logEmpty").textContent = logFilter === "out" ? "Nothing is checked out right now." : "No checkouts yet.";
+}
+
+document.querySelectorAll(".filter button").forEach(b => {
+  b.addEventListener("click", () => {
+    logFilter = b.dataset.f;
+    document.querySelectorAll(".filter button").forEach(x => x.classList.toggle("on", x === b));
+    renderLog();
+  });
+});
+
+$("rows").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-del]");
+  if (!btn) return;
+  const id = btn.dataset.del;
+  const input = $("rows").querySelector(`input[data-pin="${id}"]`);
+  const note = $("rows").querySelector(`[data-msg="${id}"]`);
+  if (!input || input.value.trim() !== "2450") {
+    if (note) note.textContent = "Wrong PIN.";
+    return;
+  }
+  records = records.filter(r => r.id !== btn.dataset.del);
+  save();
+  renderLog();
+});
+
+// Clicking a name opens or closes its details.
+const expanded = new Set();
+$("rows").addEventListener("click", e => {
+  const t = e.target.closest("button[data-toggle]");
+  if (!t) return;
+  const id = t.dataset.toggle;
+  if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
+  renderLog();
+});
+
+// ---------- Init ----------
+
+load();
+resetCoForm();
+showTab("checkout");
+</script>
+</body>
+</html>
