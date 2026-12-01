@@ -3,12 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gear">
 <title>Comms Gear</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#f6f6f4;--surface:#fff;--text:#1d1d1b;--muted:#6b6b66;--line:#e2e2dd;--accent:#2d5be3;--out:#c2410c;--in:#15803d;--radius:10px}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141415;--surface:#1f1f21;--text:#ececea;--muted:#9a9a94;--line:#333336;--accent:#7aa2ff;--out:#fb923c;--in:#4ade80}}
-:root[data-theme="dark"]{--bg:#141415;--surface:#1f1f21;--text:#ececea;--muted:#9a9a94;--line:#333336;--accent:#7aa2ff;--out:#fb923c;--in:#4ade80}
+@media (prefers-color-scheme:dark){:root{--bg:#141415;--surface:#1f1f21;--text:#ececea;--muted:#9a9a94;--line:#333336;--accent:#7aa2ff;--out:#fb923c;--in:#4ade80}}
 *{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
 h1{font-size:1.6rem;margin:0 0 16px}
@@ -20,22 +23,29 @@ h2{font-size:1.05rem;margin:0 0 14px}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
 label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted)}
 label.inline{flex-direction:row;align-items:center;gap:6px}
-input{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:40px;width:100%;font-size:16px;min-width:0}
+input{font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:40px;width:100%;min-width:0}
 label.inline input{width:auto}
 input:focus{outline:2px solid var(--accent);outline-offset:1px}
 .actions{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-button{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
+button{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}
 button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-button.small{min-height:32px;padding:4px 10px;font-size:.85rem}
+button.small{min-height:40px;padding:4px 10px;font-size:.85rem}
 button.danger{color:var(--out)}
+button.link{border:0;background:none;padding:4px 0;color:var(--accent);font-weight:600;min-height:0;font-size:1rem}
 .msg{font-size:.9rem;color:var(--out)}
 .msg.ok{color:var(--in)}
+.status{color:var(--out);font-size:.9rem;margin:-12px 0 16px}
 .filter{display:flex;gap:6px;margin-bottom:12px}
 .filter button.on{background:var(--text);color:var(--surface);border-color:var(--text)}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:.92rem}
-th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
 th{color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+.detail td{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+dl.details{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:4px 0 12px}
+dl.details dt{color:var(--muted);font-size:.85rem}
+dl.details dd{margin:0}
+.del-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.8rem;font-weight:600}
 .pill.out{background:color-mix(in srgb,var(--out) 18%,transparent);color:var(--out)}
 .pill.in{background:color-mix(in srgb,var(--in) 18%,transparent);color:var(--in)}
@@ -44,15 +54,12 @@ th{color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;l
 .item-info span{color:var(--muted);font-size:.9rem}
 .item-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .empty{color:var(--muted);padding:24px 0;text-align:center}
-html{-webkit-text-size-adjust:100%}
 @media (max-width:600px){
   main{padding:16px 12px 40px}
   .card{padding:16px}
   h1{font-size:1.4rem;margin-bottom:12px}
   .grid{grid-template-columns:1fr}
-  .tabs button{font-size:.95rem;min-height:44px;padding:6px 4px}
-  button{min-height:44px}
-  button.small{min-height:40px}
+  .tabs button{font-size:.95rem;padding:6px 4px}
   .actions{flex-direction:column;align-items:stretch}
   .actions .msg{text-align:center}
   .filter button{flex:1}
@@ -60,16 +67,12 @@ html{-webkit-text-size-adjust:100%}
   .item{flex-direction:column;align-items:stretch}
   .item-controls{justify-content:space-between}
 }
-button.link{border:0;background:none;padding:4px 0;color:var(--accent);font-weight:600;min-height:0;font-size:1rem}
-.detail td{white-space:normal;background:color-mix(in srgb,var(--accent) 6%,transparent)}
-dl.details{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:4px 0 12px}
-dl.details dt{color:var(--muted);font-size:.85rem}
-dl.details dd{margin:0}
 </style>
 </head>
 <body>
 <main>
   <h1>Comms Gear</h1>
+  <div id="status" class="status"></div>
 
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="checkout" aria-selected="true">Check out</button>
@@ -88,7 +91,6 @@ dl.details dd{margin:0}
         <label>Date <input type="date" id="coDate"></label>
         <label>Time out <input type="time" id="coTimeOut"></label>
       </div>
-      
       <div class="actions">
         <button class="primary" type="submit">Check out</button>
         <span id="coMsg" class="msg" role="status"></span>
@@ -99,14 +101,12 @@ dl.details dd{margin:0}
   <!-- Check in -->
   <section class="card" data-panel="checkin" hidden>
     <h2>Check in</h2>
-    <div class="filter" style="margin-bottom:16px">
+    <div style="margin-bottom:16px">
       <input id="ciSearch" placeholder="Search by name or equipment">
     </div>
     <div id="ciList"></div>
     <div id="ciEmpty" class="empty" hidden></div>
-    <div class="actions">
-      <span id="ciMsg" class="msg" role="status"></span>
-    </div>
+    <div class="actions"><span id="ciMsg" class="msg" role="status"></span></div>
   </section>
 
   <!-- Checkouts log -->
@@ -118,9 +118,7 @@ dl.details dd{margin:0}
     </div>
     <div class="table-wrap">
       <table>
-        <thead>
-          <tr><th>Name</th></tr>
-        </thead>
+        <thead><tr><th>Name</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
@@ -129,44 +127,38 @@ dl.details dd{margin:0}
 </main>
 
 <script>
+// ====== PASTE YOUR SUPABASE VALUES HERE ======
+const SUPABASE_URL = "https://xcsvnknubspcpxfflvpj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_6V37n1JHlV23lQ26m1FwMw_9e475Cpl";
+// =============================================
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const DELETE_PIN = "2450";
+
 // Hidden from the UI. Used only to stop items being checked out twice.
 // qty = how many units exist. Names must match how they are typed at checkout.
 const INVENTORY = [
-  { name: "R5", qty: 2 },
-  { name: "RP", qty: 3 },
-  { name: "80D", qty: 1 },
-  { name: "70D", qty: 2 },
-  { name: "70-200 (RF-mount)", qty: 1 },
-  { name: "70-200 (EF-mount)", qty: 1 },
-  { name: "24-70 (RF-mount)", qty: 1 },
-  { name: "24-70 (EF-mount)", qty: 1 },
-  { name: "50mm (RF-mount)", qty: 4 },
-  { name: "50mm (EF-mount)", qty: 2 },
+  { name: "R5", qty: 2 }, { name: "RP", qty: 3 }, { name: "80D", qty: 1 }, { name: "70D", qty: 2 },
+  { name: "70-200 (RF-mount)", qty: 1 }, { name: "70-200 (EF-mount)", qty: 1 },
+  { name: "24-70 (RF-mount)", qty: 1 }, { name: "24-70 (EF-mount)", qty: 1 },
+  { name: "50mm (RF-mount)", qty: 4 }, { name: "50mm (EF-mount)", qty: 2 },
   { name: "17-50 (EF-mount)", qty: 1 },
-  { name: "Canon battery (big)", qty: 2 },
-  { name: "Off-brand battery (big)", qty: 5 },
-  { name: "Canon battery (small)", qty: 3 },
-  { name: "Off-brand battery (small)", qty: 2 },
+  { name: "Canon battery (big)", qty: 2 }, { name: "Off-brand battery (big)", qty: 5 },
+  { name: "Canon battery (small)", qty: 3 }, { name: "Off-brand battery (small)", qty: 2 },
   { name: "Dual battery charger", qty: 6 },
-  { name: "32GB SD card", qty: 8 },
-  { name: "64GB SD card", qty: 2 },
-  { name: "Prism lens filter", qty: 1 },
-  { name: "Halo lens filter", qty: 1 },
-  { name: "Flash", qty: 1 },
-  { name: "LED panel", qty: 3 },
-  { name: "Neewer light panel", qty: 2 },
-  { name: "Ring light", qty: 1 }
+  { name: "32GB SD card", qty: 8 }, { name: "64GB SD card", qty: 2 },
+  { name: "Prism lens filter", qty: 1 }, { name: "Halo lens filter", qty: 1 },
+  { name: "Flash", qty: 1 }, { name: "LED panel", qty: 3 },
+  { name: "Neewer light panel", qty: 2 }, { name: "Ring light", qty: 1 }
 ];
 
-// Same key as the earlier version, so existing records carry over.
-const KEY = "comms-gear-checkouts";
 let records = [];
 let logFilter = "all";
+const expanded = new Set();
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
 function fmtDate(d) {
   if (!d) return "—";
   const [y, m, day] = d.split("-");
@@ -180,35 +172,50 @@ function fmtTime(t) {
 function nowTime() { return new Date().toTimeString().slice(0, 5); }
 function todayDate() { return new Date().toLocaleDateString("en-CA"); }
 function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
-
-function load() {
-  try { records = JSON.parse(localStorage.getItem(KEY)) || []; }
-  catch (e) { records = []; }
-}
-function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(records)); } catch (e) {}
-}
-
-// How many units of an inventory item are on checkouts that haven't been returned.
-function countOpen(name) {
-  const n = name.toLowerCase();
-  return records
-    .filter(r => !r.timeIn)
-    .reduce((sum, r) => sum + (r.equip.toLowerCase().split(n).length - 1), 0);
-}
-
 function flash(id, text, ok) {
   const el = $(id);
   el.textContent = text;
   el.className = "msg" + (ok ? " ok" : "");
 }
 
-function showTab(name) {
+// Database <-> app field names
+const fromRow = r => ({ id: r.id, name: r.name, equip: r.equip, why: r.why, date: r.date,
+  timeOut: r.time_out, timeIn: r.time_in, retDate: r.ret_date });
+const toRow = r => ({ id: r.id, name: r.name, equip: r.equip, why: r.why, date: r.date,
+  time_out: r.timeOut, time_in: r.timeIn, ret_date: r.retDate });
+
+// Loads the shared log from the database.
+async function refresh() {
+  const { data, error } = await sb.from("checkouts").select("*");
+  if (error) {
+    $("status").textContent = "Can't reach the shared log: " + error.message;
+    return false;
+  }
+  $("status").textContent = "";
+  records = data.map(fromRow);
+  return true;
+}
+
+// How many units of an inventory item are on checkouts that haven't been returned.
+function countOpen(name) {
+  const n = name.toLowerCase();
+  return records.filter(r => !r.timeIn)
+    .reduce((sum, r) => sum + (r.equip.toLowerCase().split(n).length - 1), 0);
+}
+
+function activeTab() {
+  return document.querySelector('.tabs button[aria-selected="true"]').dataset.tab;
+}
+
+async function showTab(name) {
   document.querySelectorAll(".tabs button").forEach(b =>
     b.setAttribute("aria-selected", String(b.dataset.tab === name)));
   document.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== name);
-  if (name === "checkin") { renderCheckin(); }
-  if (name === "log") { renderLog(); }
+  if (await refresh()) renderActive();
+}
+function renderActive() {
+  if (activeTab() === "checkin") renderCheckin();
+  if (activeTab() === "log") renderLog();
 }
 document.querySelectorAll(".tabs button").forEach(b =>
   b.addEventListener("click", () => showTab(b.dataset.tab)));
@@ -222,29 +229,33 @@ function resetCoForm() {
   $("coTimeOut").value = nowTime();
 }
 
-$("coForm").addEventListener("submit", e => {
+$("coForm").addEventListener("submit", async e => {
   e.preventDefault();
   const rec = {
     id: newId(),
     name: $("coName").value.trim(),
     equip: $("coEquip").value.trim(),
+    why: $("coWhy").value.trim(),
     date: $("coDate").value,
     timeOut: $("coTimeOut").value,
-    why: $("coWhy").value.trim(),
     timeIn: "",
     retDate: ""
   };
   if (!rec.name || !rec.equip || !rec.why || !rec.date || !rec.timeOut) {
     return flash("coMsg", "Fill in name, equipment, why, date and time out.", false);
   }
+  flash("coMsg", "Saving…", true);
+  if (!(await refresh())) return flash("coMsg", "Couldn't reach the shared log. Try again.", false);
+
   const wanted = rec.equip.toLowerCase();
   const blocked = INVENTORY.filter(item => {
     const asked = wanted.split(item.name.toLowerCase()).length - 1;
     return asked > 0 && asked + countOpen(item.name) > item.qty;
   }).map(item => item.name);
   if (blocked.length) return flash("coMsg", blocked.join(", ") + " not available right now.", false);
-  records.push(rec);
-  save();
+
+  const { error } = await sb.from("checkouts").insert(toRow(rec));
+  if (error) return flash("coMsg", "Save failed: " + error.message, false);
   resetCoForm();
   flash("coMsg", rec.equip + " checked out to " + rec.name + ".", true);
 });
@@ -277,20 +288,21 @@ function renderCheckin() {
 
 $("ciSearch").addEventListener("input", renderCheckin);
 
-$("ciList").addEventListener("click", e => {
+$("ciList").addEventListener("click", async e => {
   const btn = e.target.closest("button[data-ci]");
   if (!btn) return;
-  const rec = records.find(r => r.id === btn.dataset.ci);
-  if (!rec) return;
-  const input = $("ciList").querySelector(`input[data-ret="${rec.id}"]`);
+  const id = btn.dataset.ci;
+  const rec = records.find(r => r.id === id);
+  if (!rec) return flash("ciMsg", "That item was already checked in.", false);
+  const input = $("ciList").querySelector(`input[data-ret="${id}"]`);
   const t = (input && input.value) || nowTime();
   const retDate = todayDate();
   if ((retDate + t) < (rec.date + rec.timeOut)) {
     return flash("ciMsg", "Return time can't be before the checkout time.", false);
   }
-  rec.timeIn = t;
-  rec.retDate = retDate;
-  save();
+  const { error } = await sb.from("checkouts").update({ time_in: t, ret_date: retDate }).eq("id", id);
+  if (error) return flash("ciMsg", "Couldn't check in: " + error.message, false);
+  await refresh();
   renderCheckin();
   flash("ciMsg", rec.equip + " checked in by " + rec.name + ".", true);
 });
@@ -315,7 +327,11 @@ function renderLog() {
           <dt>Time returned</dt><dd>${fmtTime(r.timeIn)}</dd>
           <dt>Status</dt><dd><span class="pill ${isOut ? "out" : "in"}">${isOut ? "Out" : "Returned"}</span></dd>
         </dl>
-        <div class="del-row"><input type="password" inputmode="numeric" placeholder="Delete PIN" data-pin="${r.id}" style="width:140px"><button class="small danger" data-del="${r.id}">Delete</button></div><span class="msg" data-msg="${r.id}"></span>
+        <div class="del-row">
+          <input type="password" inputmode="numeric" placeholder="Delete PIN" data-pin="${r.id}" style="width:140px">
+          <button class="small danger" data-del="${r.id}">Delete</button>
+        </div>
+        <span class="msg" data-msg="${r.id}"></span>
       </td></tr>`;
     }
     return html;
@@ -333,36 +349,38 @@ document.querySelectorAll(".filter button").forEach(b => {
   });
 });
 
-$("rows").addEventListener("click", e => {
+$("rows").addEventListener("click", async e => {
+  const t = e.target.closest("button[data-toggle]");
+  if (t) {
+    const id = t.dataset.toggle;
+    if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
+    return renderLog();
+  }
   const btn = e.target.closest("button[data-del]");
   if (!btn) return;
   const id = btn.dataset.del;
   const input = $("rows").querySelector(`input[data-pin="${id}"]`);
   const note = $("rows").querySelector(`[data-msg="${id}"]`);
-  if (!input || input.value.trim() !== "2450") {
+  if (!input || input.value.trim() !== DELETE_PIN) {
     if (note) note.textContent = "Wrong PIN.";
     return;
   }
-  records = records.filter(r => r.id !== btn.dataset.del);
-  save();
-  renderLog();
-});
-
-// Clicking a name opens or closes its details.
-const expanded = new Set();
-$("rows").addEventListener("click", e => {
-  const t = e.target.closest("button[data-toggle]");
-  if (!t) return;
-  const id = t.dataset.toggle;
-  if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
+  const { error } = await sb.from("checkouts").delete().eq("id", id);
+  if (error) { if (note) note.textContent = "Couldn't delete: " + error.message; return; }
+  expanded.delete(id);
+  await refresh();
   renderLog();
 });
 
 // ---------- Init ----------
-
-load();
 resetCoForm();
 showTab("checkout");
+// Pull in changes other people make every 30 seconds (skips while someone is typing a return time).
+setInterval(async () => {
+  if (document.visibilityState !== "visible") return;
+  if (document.activeElement && document.activeElement.closest("#ciList")) return;
+  if (await refresh()) renderActive();
+}, 30000);
 </script>
 </body>
 </html>
